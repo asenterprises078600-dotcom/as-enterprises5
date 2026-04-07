@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AS Enterprises | sarfaraz_siddiqui8</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { 
+            --primary: #d4af37; --bg: #0b0b0b; --card-bg: #161616; --text: #ffffff; 
+            --border: rgba(212, 175, 55, 0.2); --nav-bg: rgba(15, 15, 15, 0.95);
+        }
+
+        body.theme-white { 
+            --primary: #7c3aed; --bg: #ffffff; --card-bg: #f3f4f6; --text: #111827; 
+            --border: rgba(124, 58, 237, 0.2); --nav-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        body { 
+            background-color: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif;
+            margin-bottom: 80px; transition: background 0.4s ease;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .cat-item { min-width: 75px; text-align: center; opacity: 0.6; transition: 0.3s; cursor: pointer; }
+        .cat-img { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--border); object-fit: cover; margin: 0 auto 5px; background: var(--card-bg); }
+        .active-cat { opacity: 1; transform: scale(1.1); }
+        .active-cat .cat-img { border-color: var(--primary); box-shadow: 0 0 10px var(--primary); }
+
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 15px; }
+        .vip-card { background: var(--card-bg); border-radius: 15px; overflow: hidden; border: 1px solid var(--border); }
+
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: var(--nav-bg); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid var(--border); z-index: 1000; }
+        .nav-btn { color: #888; text-align: center; flex: 1; cursor: pointer; }
+        .nav-btn.active { color: var(--primary); }
+
+        .popup-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .popup-content { background: var(--bg); width: 92%; max-width: 450px; border-radius: 25px; padding: 20px; border: 2px solid var(--primary); position: relative; }
+
+        .btn-premium { background: var(--primary); color: white; font-weight: 800; width: 100%; padding: 14px; border-radius: 12px; margin-top: 15px; text-transform: uppercase; }
+        .cart-badge { position: absolute; top: -5px; right: 20%; background: #ef4444; color: white; font-size: 10px; min-width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        #search-box { display: none; padding: 15px; background: var(--bg); border-bottom: 1px solid var(--border); }
+        input, textarea { background: var(--card-bg) !important; border: 1px solid var(--border) !important; color: var(--text) !important; outline: none; }
+        
+        .swal2-popup { background: var(--bg) !important; color: var(--text) !important; border: 1px solid var(--primary) !important; border-radius: 20px !important; }
+        
+        /* Insta Style */
+        .insta-link { font-size: 11px; display: flex; align-items: center; gap: 4px; color: var(--text); opacity: 0.8; }
+        .insta-icon { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <header class="p-4 flex justify-between items-center sticky top-0 z-[100] border-b border-[--border] bg-[--bg]">
+        <div>
+            <h1 class="text-xl font-black text-[--primary] tracking-tighter leading-none">AS ENTERPRISES</h1>
+            <a href="https://instagram.com/sarfaraz_siddiqui8" target="_blank" class="insta-link mt-1">
+                <i class="fab fa-instagram insta-icon"></i> sarfaraz_siddiqui8
+            </a>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="toggleTheme()" class="text-lg"><i class="fas fa-adjust"></i></button>
+            <button onclick="toggleSearch()" class="text-lg"><i class="fas fa-search"></i></button>
+        </div>
+    </header>
+
+    <div id="search-box">
+        <input type="text" id="search-input" onkeyup="searchItems()" placeholder="Search items..." class="w-full p-3 rounded-xl">
+    </div>
+
+    <div class="p-2 border-b border-[--border]">
+        <div class="flex overflow-x-auto gap-4 p-2 no-scrollbar" id="category-container"></div>
+    </div>
+
+    <div id="product-list" class="product-grid"></div>
+
+    <nav class="bottom-nav">
+        <div class="nav-btn active" onclick="location.reload()">
+            <i class="fas fa-home text-xl"></i><span class="block text-[10px] mt-1">Home</span>
+        </div>
+        <div class="nav-btn relative" onclick="openCart()">
+            <i class="fas fa-shopping-bag text-xl"></i>
+            <span id="cart-count" class="cart-badge">0</span>
+            <span class="block text-[10px] mt-1">Cart</span>
+        </div>
+        <div class="nav-btn" onclick="toggleSearch()">
+            <i class="fas fa-search text-xl"></i><span class="block text-[10px] mt-1">Search</span>
+        </div>
+    </nav>
+
+    <div id="product-popup" class="popup-overlay" onclick="closePopup()">
+        <div class="popup-content" onclick="event.stopPropagation()">
+            <button onclick="closePopup()" class="absolute -top-3 -right-2 bg-red-500 text-white w-8 h-8 rounded-full shadow-lg">✕</button>
+            <img id="pop-img" src="" class="w-full h-72 object-cover rounded-2xl mb-4">
+            <h2 id="pop-title" class="text-xl font-bold"></h2>
+            <div class="flex justify-between items-center mb-4">
+                <span id="pop-cat" class="text-[10px] opacity-60 uppercase tracking-widest"></span>
+                <span class="text-2xl font-black text-[--primary]">₹<span id="pop-price"></span></span>
+            </div>
+            <p class="text-[10px] font-bold opacity-40 mb-2 uppercase">Select Size</p>
+            <div id="pop-sizes" class="flex gap-2 mb-6"></div>
+            <button onclick="addToCart()" class="btn-premium">Add to Bag</button>
+        </div>
+    </div>
+
+    <div id="cart-overlay" class="popup-overlay" onclick="closeCart()">
+        <div class="popup-content" onclick="event.stopPropagation()">
+            <h2 class="text-xl font-bold mb-4 border-b border-[--border] pb-2 text-[--primary]">My Selections</h2>
+            <div id="cart-items" class="max-h-60 overflow-y-auto"></div>
+            <div class="mt-4 pt-4 border-t border-[--border]">
+                <div class="flex justify-between text-xl font-black">
+                    <span>Total:</span>
+                    <span class="text-[--primary]">₹<span id="cart-total">0</span></span>
+                </div>
+            </div>
+            <button onclick="showAddressForm()" class="btn-premium">Order via WhatsApp</button>
+        </div>
+    </div>
+
+    <div id="address-overlay" class="popup-overlay">
+        <div class="popup-content">
+            <h2 class="text-lg font-bold mb-4 text-[--primary]">Delivery Info</h2>
+            <input type="text" id="cust-name" placeholder="Full Name" class="w-full p-3 mb-2 rounded-xl">
+            <input type="number" id="cust-phone" placeholder="WhatsApp Number" class="w-full p-3 mb-2 rounded-xl">
+            <textarea id="cust-addr" placeholder="Address with PIN" rows="3" class="w-full p-3 mb-2 rounded-xl"></textarea>
+            <button onclick="sendOrder()" class="btn-premium">Confirm Order</button>
+            <button onclick="document.getElementById('address-overlay').style.display='none'" class="w-full text-[10px] mt-4 opacity-40 uppercase font-bold">Back</button>
+        </div>
+    </div>
+
+    <script>
+        const sheetId = '1kKsJJVJO-lU_rVJ3y60FB8Q-3h8iQtyZEk12AWBdXiI';
+        const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv`;
+        
+        let products = [];
+        let cart = [];
+        let activeProduct = null;
+        let activeSize = '';
+
+        const categories = [
+            { name: 'All', img: 'https://cdn-icons-png.flaticon.com/512/3712/3712173.png' },
+            { name: 'Shirt', img: 'https://cdn-icons-png.flaticon.com/512/2503/2503380.png' },
+            { name: 'Jeance', img: 'https://cdn-icons-png.flaticon.com/512/2122/2122601.png' },
+            { name: 'Sari', img: 'https://cdn-icons-png.flaticon.com/512/3233/3233514.png' },
+            { name: 'Shoes', img: 'https://cdn-icons-png.flaticon.com/512/2742/2742634.png' },
+            { name: 'Kurti', img: 'https://cdn-icons-png.flaticon.com/512/3143/3143644.png' }
+        ];
+
+        const Toast = Swal.mixin({
+            toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, 
+            background: 'var(--bg)', color: 'var(--text)'
+        });
+
+        // Theme Persist Function
+        function applyTheme() {
+            const savedTheme = localStorage.getItem('siteTheme');
+            if(savedTheme === 'white') document.body.classList.add('theme-white');
+            else document.body.classList.remove('theme-white');
+        }
+
+        async function init() {
+            applyTheme();
+            try {
+                const response = await fetch(sheetUrl);
+                const data = await response.text();
+                const rows = data.split('\n').slice(1);
+                products = rows.map(r => {
+                    const cols = r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                    return {
+                        name: cols[0]?.replace(/"/g, ''), price: cols[1]?.replace(/"/g, ''),
+                        img: cols[2]?.replace(/"/g, '').trim(),
+                        sizes: cols[3]?.replace(/"/g, '').split(','),
+                        cat: cols[4]?.replace(/"/g, '').trim()
+                    };
+                }).filter(p => p.name);
+                renderCategories();
+                renderItems(products);
+            } catch (err) { console.error(err); }
+        }
+
+        function renderCategories() {
+            document.getElementById('category-container').innerHTML = categories.map((c, i) => `
+                <div class="cat-item ${i===0?'active-cat':''}" onclick="filterByCategory('${c.name}', this)">
+                    <img src="${c.img}" class="cat-img">
+                    <p class="text-[9px] font-bold uppercase">${c.name}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderItems(list) {
+            document.getElementById('product-list').innerHTML = list.map(p => `
+                <div class="vip-card" onclick='openDetails(${JSON.stringify(p)})'>
+                    <img src="${p.img}" class="w-full h-44 object-cover" onerror="this.src='https://via.placeholder.com/200'">
+                    <div class="p-3">
+                        <h3 class="text-[11px] font-bold truncate uppercase">${p.name}</h3>
+                        <p class="text-[--primary] font-black text-sm">₹${p.price}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('theme-white');
+            const isWhite = document.body.classList.contains('theme-white');
+            localStorage.setItem('siteTheme', isWhite ? 'white' : 'black');
+            Toast.fire({ icon: 'info', title: isWhite ? 'Purple-White Mode' : 'Black VIP Mode' });
+        }
+
+        function toggleSearch() {
+            const box = document.getElementById('search-box');
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+            if(box.style.display === 'block') document.getElementById('search-input').focus();
+        }
+
+        function searchItems() {
+            const val = document.getElementById('search-input').value.toLowerCase();
+            renderItems(products.filter(p => p.name.toLowerCase().includes(val) || p.cat.toLowerCase().includes(val)));
+        }
+
+        function filterByCategory(cat, el) {
+            document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active-cat'));
+            el.classList.add('active-cat');
+            renderItems(cat === 'All' ? products : products.filter(p => p.cat.toLowerCase().includes(cat.toLowerCase())));
+        }
+
+        function openDetails(p) {
+            activeProduct = p; activeSize = '';
+            document.getElementById('pop-title').innerText = p.name;
+            document.getElementById('pop-price').innerText = p.price;
+            document.getElementById('pop-img').src = p.img;
+            document.getElementById('pop-cat').innerText = p.cat;
+            document.getElementById('pop-sizes').innerHTML = p.sizes.map(s => `
+                <button onclick="activeSize='${s.trim()}'; highlightSize(this)" class="px-3 py-1 border border-[--border] rounded text-xs">${s.trim()}</button>
+            `).join('');
+            document.getElementById('product-popup').style.display = 'flex';
+        }
+
+        function highlightSize(btn) {
+            btn.parentElement.querySelectorAll('button').forEach(b => {
+                b.style.borderColor = 'var(--border)';
+                b.style.background = 'transparent';
+                b.style.color = 'var(--text)';
+            });
+            btn.style.borderColor = 'var(--primary)';
+            btn.style.background = 'var(--primary)';
+            btn.style.color = 'white';
+        }
+
+        function addToCart() {
+            if(!activeSize) {
+                Swal.fire({ icon: 'warning', title: 'Wait!', text: 'Please select a size!', background: 'var(--bg)', color: 'var(--text)' });
+                return;
+            }
+            cart.push({...activeProduct, selectedSize: activeSize});
+            updateCart();
+            closePopup();
+            Toast.fire({ icon: 'success', title: 'Added to Bag!' });
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const total = cart.reduce((s, i) => s + parseInt(i.price), 0);
+            document.getElementById('cart-total').innerText = total;
+            document.getElementById('cart-items').innerHTML = cart.map((i, idx) => `
+                <div class="flex justify-between py-2 border-b border-[--border]">
+                    <div class="text-[11px] font-bold uppercase">${i.name} (${i.selectedSize})</div>
+                    <button onclick="removeItem(${idx})" class="text-red-500 text-[10px] font-bold">REMOVE</button>
+                </div>
+            `).join('');
+        }
+
+        function removeItem(idx) {
+            cart.splice(idx, 1);
+            updateCart();
+            Toast.fire({ icon: 'info', title: 'Removed' });
+        }
+
+        function sendOrder() {
+            const n = document.getElementById('cust-name').value;
+            const p = document.getElementById('cust-phone').value;
+            const a = document.getElementById('cust-addr').value;
+            if(!n || !p || !a) return alert("Please fill all details");
+            let msg = `*ORDER FROM AS ENTERPRISES*%0A%0A` + cart.map(i => `- ${i.name} (${i.selectedSize})`).join('%0A') + `%0A%0A*Total: ₹${document.getElementById('cart-total').innerText}*%0A%0AAddress: ${n}, ${p}, ${a}`;
+            window.open(`https://wa.me/919211698297?text=${msg}`);
+        }
+
+        function closePopup() { document.getElementById('product-popup').style.display='none'; }
+        function openCart() { document.getElementById('cart-overlay').style.display='flex'; }
+        function closeCart() { document.getElementById('cart-overlay').style.display='none'; }
+        function showAddressForm() { if(cart.length===0) return; closeCart(); document.getElementById('address-overlay').style.display='flex'; }
+
+        init();
+    </script>
+</body>
+</html>
